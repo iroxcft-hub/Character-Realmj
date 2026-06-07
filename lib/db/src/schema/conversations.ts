@@ -8,6 +8,7 @@ export const conversationsTable = pgTable("conversations", {
   characterId: integer("character_id").notNull().references(() => charactersTable.id, { onDelete: "cascade" }),
   title: text("title").notNull().default("New Conversation"),
   mood: text("mood"),
+  chatMode: text("chat_mode").notNull().default("roleplay"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
 });

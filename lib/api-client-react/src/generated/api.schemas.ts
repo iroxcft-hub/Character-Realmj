@@ -49,9 +49,25 @@ export interface Character {
   category: string;
   /** @nullable */
   avatarUrl?: string | null;
+  /** @nullable */
+  coverImageUrl?: string | null;
   isPublic: boolean;
   isFavorite: boolean;
   interactionCount: number;
+  /** @nullable */
+  likes?: string | null;
+  /** @nullable */
+  dislikes?: string | null;
+  /** @nullable */
+  fears?: string | null;
+  /** @nullable */
+  weaknesses?: string | null;
+  /** @nullable */
+  speechStyle?: string | null;
+  /** @nullable */
+  characterRules?: string | null;
+  /** @nullable */
+  lorebook?: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -68,7 +84,15 @@ export interface CharacterInput {
   relationshipStatus?: string;
   category: string;
   avatarUrl?: string;
+  coverImageUrl?: string;
   isPublic?: boolean;
+  likes?: string;
+  dislikes?: string;
+  fears?: string;
+  weaknesses?: string;
+  speechStyle?: string;
+  characterRules?: string;
+  lorebook?: string;
 }
 
 export interface CharacterUpdate {
@@ -83,11 +107,34 @@ export interface CharacterUpdate {
   relationshipStatus?: string;
   category?: string;
   avatarUrl?: string;
+  coverImageUrl?: string;
   isPublic?: boolean;
+  likes?: string;
+  dislikes?: string;
+  fears?: string;
+  weaknesses?: string;
+  speechStyle?: string;
+  characterRules?: string;
+  lorebook?: string;
 }
 
 export interface AvatarUploadInput {
   avatarUrl: string;
+}
+
+export type ChatModeInputChatMode = typeof ChatModeInputChatMode[keyof typeof ChatModeInputChatMode];
+
+
+export const ChatModeInputChatMode = {
+  roleplay: 'roleplay',
+  normal: 'normal',
+  story: 'story',
+  long: 'long',
+  short: 'short',
+} as const;
+
+export interface ChatModeInput {
+  chatMode: ChatModeInputChatMode;
 }
 
 export interface Conversation {
@@ -97,6 +144,7 @@ export interface Conversation {
   title: string;
   /** @nullable */
   mood?: string | null;
+  chatMode: string;
   messageCount: number;
   createdAt: string;
   updatedAt: string;
@@ -105,6 +153,7 @@ export interface Conversation {
 export interface ConversationInput {
   characterId: number;
   title?: string;
+  chatMode?: string;
 }
 
 export interface Message {
@@ -112,6 +161,8 @@ export interface Message {
   conversationId: number;
   role: string;
   content: string;
+  isPinned: boolean;
+  isEdited: boolean;
   createdAt: string;
 }
 
@@ -122,6 +173,7 @@ export interface ConversationWithMessages {
   title: string;
   /** @nullable */
   mood?: string | null;
+  chatMode: string;
   messageCount: number;
   createdAt: string;
   updatedAt: string;
@@ -132,12 +184,73 @@ export interface MessageInput {
   content: string;
 }
 
+export interface MessageUpdateInput {
+  content: string;
+}
+
 export interface Memory {
   id: number;
   conversationId: number;
   content: string;
   importance: number;
+  isPinned: boolean;
   createdAt: string;
+}
+
+export interface MemoryInput {
+  content: string;
+  importance?: number;
+}
+
+export interface MemoryUpdateInput {
+  content?: string;
+  importance?: number;
+  isPinned?: boolean;
+}
+
+export interface UserPersona {
+  id: number;
+  /** @nullable */
+  name?: string | null;
+  /** @nullable */
+  age?: string | null;
+  /** @nullable */
+  gender?: string | null;
+  /** @nullable */
+  hairColor?: string | null;
+  /** @nullable */
+  eyeColor?: string | null;
+  /** @nullable */
+  skinTone?: string | null;
+  /** @nullable */
+  height?: string | null;
+  /** @nullable */
+  likes?: string | null;
+  /** @nullable */
+  dislikes?: string | null;
+  /** @nullable */
+  hobbies?: string | null;
+  /** @nullable */
+  personality?: string | null;
+  /** @nullable */
+  avatarUrl?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface UserPersonaInput {
+  name?: string;
+  age?: string;
+  gender?: string;
+  hairColor?: string;
+  eyeColor?: string;
+  skinTone?: string;
+  height?: string;
+  likes?: string;
+  dislikes?: string;
+  hobbies?: string;
+  personality?: string;
+  avatarUrl?: string;
 }
 
 export type ListCharactersParams = {

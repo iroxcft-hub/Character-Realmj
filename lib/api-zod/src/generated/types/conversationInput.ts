@@ -9,4 +9,5 @@
 export interface ConversationInput {
   characterId: number;
   title?: string;
+  chatMode?: string;
 }

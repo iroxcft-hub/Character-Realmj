@@ -27,6 +27,7 @@ import type {
   CharacterInput,
   CharacterStats,
   CharacterUpdate,
+  ChatModeInput,
   Conversation,
   ConversationInput,
   ConversationWithMessages,
@@ -34,8 +35,13 @@ import type {
   ListCharactersParams,
   ListConversationsParams,
   Memory,
+  MemoryInput,
+  MemoryUpdateInput,
   Message,
-  MessageInput
+  MessageInput,
+  MessageUpdateInput,
+  UserPersona,
+  UserPersonaInput
 } from './api.schemas';
 
 import { customFetch } from '../custom-fetch';
@@ -874,6 +880,76 @@ export const useUploadAvatar = <TError = ErrorType<ApiError>,
       return useMutation(getUploadAvatarMutationOptions(options));
     }
 
+export const getForkCharacterUrl = (id: number,) => {
+
+
+
+
+  return `/api/characters/${id}/fork`
+}
+
+/**
+ * @summary Fork/remix an existing character
+ */
+export const forkCharacter = async (id: number, options?: RequestInit): Promise<Character> => {
+
+  return customFetch<Character>(getForkCharacterUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+export const getForkCharacterMutationOptions = <TError = ErrorType<ApiError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof forkCharacter>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof forkCharacter>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['forkCharacter'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof forkCharacter>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  forkCharacter(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ForkCharacterMutationResult = NonNullable<Awaited<ReturnType<typeof forkCharacter>>>
+
+    export type ForkCharacterMutationError = ErrorType<ApiError>
+
+    /**
+ * @summary Fork/remix an existing character
+ */
+export const useForkCharacter = <TError = ErrorType<ApiError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof forkCharacter>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof forkCharacter>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+      return useMutation(getForkCharacterMutationOptions(options));
+    }
+
 export const getListConversationsUrl = (params?: ListConversationsParams,) => {
   const normalizedParams = new URLSearchParams();
 
@@ -1176,6 +1252,148 @@ export const useDeleteConversation = <TError = ErrorType<ApiError>,
       return useMutation(getDeleteConversationMutationOptions(options));
     }
 
+export const getResetConversationUrl = (id: number,) => {
+
+
+
+
+  return `/api/conversations/${id}/reset`
+}
+
+/**
+ * @summary Reset all messages in a conversation (keep greeting)
+ */
+export const resetConversation = async (id: number, options?: RequestInit): Promise<ConversationWithMessages> => {
+
+  return customFetch<ConversationWithMessages>(getResetConversationUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+export const getResetConversationMutationOptions = <TError = ErrorType<ApiError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof resetConversation>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof resetConversation>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['resetConversation'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof resetConversation>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  resetConversation(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ResetConversationMutationResult = NonNullable<Awaited<ReturnType<typeof resetConversation>>>
+
+    export type ResetConversationMutationError = ErrorType<ApiError>
+
+    /**
+ * @summary Reset all messages in a conversation (keep greeting)
+ */
+export const useResetConversation = <TError = ErrorType<ApiError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof resetConversation>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof resetConversation>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+      return useMutation(getResetConversationMutationOptions(options));
+    }
+
+export const getUpdateChatModeUrl = (id: number,) => {
+
+
+
+
+  return `/api/conversations/${id}/mode`
+}
+
+/**
+ * @summary Update chat mode for a conversation
+ */
+export const updateChatMode = async (id: number,
+    chatModeInput: ChatModeInput, options?: RequestInit): Promise<Conversation> => {
+
+  return customFetch<Conversation>(getUpdateChatModeUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      chatModeInput,)
+  }
+);}
+
+
+
+
+export const getUpdateChatModeMutationOptions = <TError = ErrorType<ApiError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateChatMode>>, TError,{id: number;data: BodyType<ChatModeInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateChatMode>>, TError,{id: number;data: BodyType<ChatModeInput>}, TContext> => {
+
+const mutationKey = ['updateChatMode'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateChatMode>>, {id: number;data: BodyType<ChatModeInput>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateChatMode(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateChatModeMutationResult = NonNullable<Awaited<ReturnType<typeof updateChatMode>>>
+    export type UpdateChatModeMutationBody = BodyType<ChatModeInput>
+    export type UpdateChatModeMutationError = ErrorType<ApiError>
+
+    /**
+ * @summary Update chat mode for a conversation
+ */
+export const useUpdateChatMode = <TError = ErrorType<ApiError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateChatMode>>, TError,{id: number;data: BodyType<ChatModeInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateChatMode>>,
+        TError,
+        {id: number;data: BodyType<ChatModeInput>},
+        TContext
+      > => {
+      return useMutation(getUpdateChatModeMutationOptions(options));
+    }
+
 export const getListMessagesUrl = (id: number,) => {
 
 
@@ -1323,6 +1541,224 @@ export const useSendMessage = <TError = ErrorType<unknown>,
         TContext
       > => {
       return useMutation(getSendMessageMutationOptions(options));
+    }
+
+export const getUpdateMessageUrl = (id: number,
+    msgId: number,) => {
+
+
+
+
+  return `/api/conversations/${id}/messages/${msgId}`
+}
+
+/**
+ * @summary Edit a message content
+ */
+export const updateMessage = async (id: number,
+    msgId: number,
+    messageUpdateInput: MessageUpdateInput, options?: RequestInit): Promise<Message> => {
+
+  return customFetch<Message>(getUpdateMessageUrl(id,msgId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      messageUpdateInput,)
+  }
+);}
+
+
+
+
+export const getUpdateMessageMutationOptions = <TError = ErrorType<ApiError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateMessage>>, TError,{id: number;msgId: number;data: BodyType<MessageUpdateInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateMessage>>, TError,{id: number;msgId: number;data: BodyType<MessageUpdateInput>}, TContext> => {
+
+const mutationKey = ['updateMessage'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateMessage>>, {id: number;msgId: number;data: BodyType<MessageUpdateInput>}> = (props) => {
+          const {id,msgId,data} = props ?? {};
+
+          return  updateMessage(id,msgId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateMessageMutationResult = NonNullable<Awaited<ReturnType<typeof updateMessage>>>
+    export type UpdateMessageMutationBody = BodyType<MessageUpdateInput>
+    export type UpdateMessageMutationError = ErrorType<ApiError>
+
+    /**
+ * @summary Edit a message content
+ */
+export const useUpdateMessage = <TError = ErrorType<ApiError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateMessage>>, TError,{id: number;msgId: number;data: BodyType<MessageUpdateInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateMessage>>,
+        TError,
+        {id: number;msgId: number;data: BodyType<MessageUpdateInput>},
+        TContext
+      > => {
+      return useMutation(getUpdateMessageMutationOptions(options));
+    }
+
+export const getDeleteMessageUrl = (id: number,
+    msgId: number,) => {
+
+
+
+
+  return `/api/conversations/${id}/messages/${msgId}`
+}
+
+/**
+ * @summary Delete a message
+ */
+export const deleteMessage = async (id: number,
+    msgId: number, options?: RequestInit): Promise<void> => {
+
+  return customFetch<void>(getDeleteMessageUrl(id,msgId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+export const getDeleteMessageMutationOptions = <TError = ErrorType<ApiError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteMessage>>, TError,{id: number;msgId: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteMessage>>, TError,{id: number;msgId: number}, TContext> => {
+
+const mutationKey = ['deleteMessage'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteMessage>>, {id: number;msgId: number}> = (props) => {
+          const {id,msgId} = props ?? {};
+
+          return  deleteMessage(id,msgId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteMessageMutationResult = NonNullable<Awaited<ReturnType<typeof deleteMessage>>>
+
+    export type DeleteMessageMutationError = ErrorType<ApiError>
+
+    /**
+ * @summary Delete a message
+ */
+export const useDeleteMessage = <TError = ErrorType<ApiError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteMessage>>, TError,{id: number;msgId: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteMessage>>,
+        TError,
+        {id: number;msgId: number},
+        TContext
+      > => {
+      return useMutation(getDeleteMessageMutationOptions(options));
+    }
+
+export const getPinMessageUrl = (id: number,
+    msgId: number,) => {
+
+
+
+
+  return `/api/conversations/${id}/messages/${msgId}/pin`
+}
+
+/**
+ * @summary Toggle pin state of a message
+ */
+export const pinMessage = async (id: number,
+    msgId: number, options?: RequestInit): Promise<Message> => {
+
+  return customFetch<Message>(getPinMessageUrl(id,msgId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+export const getPinMessageMutationOptions = <TError = ErrorType<ApiError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof pinMessage>>, TError,{id: number;msgId: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof pinMessage>>, TError,{id: number;msgId: number}, TContext> => {
+
+const mutationKey = ['pinMessage'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof pinMessage>>, {id: number;msgId: number}> = (props) => {
+          const {id,msgId} = props ?? {};
+
+          return  pinMessage(id,msgId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PinMessageMutationResult = NonNullable<Awaited<ReturnType<typeof pinMessage>>>
+
+    export type PinMessageMutationError = ErrorType<ApiError>
+
+    /**
+ * @summary Toggle pin state of a message
+ */
+export const usePinMessage = <TError = ErrorType<ApiError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof pinMessage>>, TError,{id: number;msgId: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof pinMessage>>,
+        TError,
+        {id: number;msgId: number},
+        TContext
+      > => {
+      return useMutation(getPinMessageMutationOptions(options));
     }
 
 export const getRegenerateMessageUrl = (id: number,
@@ -1473,4 +1909,436 @@ export function useListMemories<TData = Awaited<ReturnType<typeof listMemories>>
 
 
 
+
+export const getCreateMemoryUrl = (id: number,) => {
+
+
+
+
+  return `/api/conversations/${id}/memories`
+}
+
+/**
+ * @summary Manually add a memory to a conversation
+ */
+export const createMemory = async (id: number,
+    memoryInput: MemoryInput, options?: RequestInit): Promise<Memory> => {
+
+  return customFetch<Memory>(getCreateMemoryUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      memoryInput,)
+  }
+);}
+
+
+
+
+export const getCreateMemoryMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createMemory>>, TError,{id: number;data: BodyType<MemoryInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createMemory>>, TError,{id: number;data: BodyType<MemoryInput>}, TContext> => {
+
+const mutationKey = ['createMemory'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createMemory>>, {id: number;data: BodyType<MemoryInput>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  createMemory(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateMemoryMutationResult = NonNullable<Awaited<ReturnType<typeof createMemory>>>
+    export type CreateMemoryMutationBody = BodyType<MemoryInput>
+    export type CreateMemoryMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Manually add a memory to a conversation
+ */
+export const useCreateMemory = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createMemory>>, TError,{id: number;data: BodyType<MemoryInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createMemory>>,
+        TError,
+        {id: number;data: BodyType<MemoryInput>},
+        TContext
+      > => {
+      return useMutation(getCreateMemoryMutationOptions(options));
+    }
+
+export const getUpdateMemoryUrl = (memoryId: number,) => {
+
+
+
+
+  return `/api/memories/${memoryId}`
+}
+
+/**
+ * @summary Update a memory
+ */
+export const updateMemory = async (memoryId: number,
+    memoryUpdateInput: MemoryUpdateInput, options?: RequestInit): Promise<Memory> => {
+
+  return customFetch<Memory>(getUpdateMemoryUrl(memoryId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      memoryUpdateInput,)
+  }
+);}
+
+
+
+
+export const getUpdateMemoryMutationOptions = <TError = ErrorType<ApiError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateMemory>>, TError,{memoryId: number;data: BodyType<MemoryUpdateInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateMemory>>, TError,{memoryId: number;data: BodyType<MemoryUpdateInput>}, TContext> => {
+
+const mutationKey = ['updateMemory'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateMemory>>, {memoryId: number;data: BodyType<MemoryUpdateInput>}> = (props) => {
+          const {memoryId,data} = props ?? {};
+
+          return  updateMemory(memoryId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateMemoryMutationResult = NonNullable<Awaited<ReturnType<typeof updateMemory>>>
+    export type UpdateMemoryMutationBody = BodyType<MemoryUpdateInput>
+    export type UpdateMemoryMutationError = ErrorType<ApiError>
+
+    /**
+ * @summary Update a memory
+ */
+export const useUpdateMemory = <TError = ErrorType<ApiError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateMemory>>, TError,{memoryId: number;data: BodyType<MemoryUpdateInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateMemory>>,
+        TError,
+        {memoryId: number;data: BodyType<MemoryUpdateInput>},
+        TContext
+      > => {
+      return useMutation(getUpdateMemoryMutationOptions(options));
+    }
+
+export const getDeleteMemoryUrl = (memoryId: number,) => {
+
+
+
+
+  return `/api/memories/${memoryId}`
+}
+
+/**
+ * @summary Delete a memory
+ */
+export const deleteMemory = async (memoryId: number, options?: RequestInit): Promise<void> => {
+
+  return customFetch<void>(getDeleteMemoryUrl(memoryId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+export const getDeleteMemoryMutationOptions = <TError = ErrorType<ApiError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteMemory>>, TError,{memoryId: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteMemory>>, TError,{memoryId: number}, TContext> => {
+
+const mutationKey = ['deleteMemory'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteMemory>>, {memoryId: number}> = (props) => {
+          const {memoryId} = props ?? {};
+
+          return  deleteMemory(memoryId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteMemoryMutationResult = NonNullable<Awaited<ReturnType<typeof deleteMemory>>>
+
+    export type DeleteMemoryMutationError = ErrorType<ApiError>
+
+    /**
+ * @summary Delete a memory
+ */
+export const useDeleteMemory = <TError = ErrorType<ApiError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteMemory>>, TError,{memoryId: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteMemory>>,
+        TError,
+        {memoryId: number},
+        TContext
+      > => {
+      return useMutation(getDeleteMemoryMutationOptions(options));
+    }
+
+export const getPinMemoryUrl = (memoryId: number,) => {
+
+
+
+
+  return `/api/memories/${memoryId}/pin`
+}
+
+/**
+ * @summary Toggle pin state of a memory
+ */
+export const pinMemory = async (memoryId: number, options?: RequestInit): Promise<Memory> => {
+
+  return customFetch<Memory>(getPinMemoryUrl(memoryId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+export const getPinMemoryMutationOptions = <TError = ErrorType<ApiError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof pinMemory>>, TError,{memoryId: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof pinMemory>>, TError,{memoryId: number}, TContext> => {
+
+const mutationKey = ['pinMemory'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof pinMemory>>, {memoryId: number}> = (props) => {
+          const {memoryId} = props ?? {};
+
+          return  pinMemory(memoryId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PinMemoryMutationResult = NonNullable<Awaited<ReturnType<typeof pinMemory>>>
+
+    export type PinMemoryMutationError = ErrorType<ApiError>
+
+    /**
+ * @summary Toggle pin state of a memory
+ */
+export const usePinMemory = <TError = ErrorType<ApiError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof pinMemory>>, TError,{memoryId: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof pinMemory>>,
+        TError,
+        {memoryId: number},
+        TContext
+      > => {
+      return useMutation(getPinMemoryMutationOptions(options));
+    }
+
+export const getGetPersonaUrl = () => {
+
+
+
+
+  return `/api/persona`
+}
+
+/**
+ * @summary Get current user persona
+ */
+export const getPersona = async ( options?: RequestInit): Promise<UserPersona> => {
+
+  return customFetch<UserPersona>(getGetPersonaUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetPersonaQueryKey = () => {
+    return [
+    `/api/persona`
+    ] as const;
+    }
+
+
+export const getGetPersonaQueryOptions = <TData = Awaited<ReturnType<typeof getPersona>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPersona>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetPersonaQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPersona>>> = ({ signal }) => getPersona({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPersona>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetPersonaQueryResult = NonNullable<Awaited<ReturnType<typeof getPersona>>>
+export type GetPersonaQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get current user persona
+ */
+
+export function useGetPersona<TData = Awaited<ReturnType<typeof getPersona>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPersona>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetPersonaQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getUpsertPersonaUrl = () => {
+
+
+
+
+  return `/api/persona`
+}
+
+/**
+ * @summary Create or update user persona
+ */
+export const upsertPersona = async (userPersonaInput: UserPersonaInput, options?: RequestInit): Promise<UserPersona> => {
+
+  return customFetch<UserPersona>(getUpsertPersonaUrl(),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      userPersonaInput,)
+  }
+);}
+
+
+
+
+export const getUpsertPersonaMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof upsertPersona>>, TError,{data: BodyType<UserPersonaInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof upsertPersona>>, TError,{data: BodyType<UserPersonaInput>}, TContext> => {
+
+const mutationKey = ['upsertPersona'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof upsertPersona>>, {data: BodyType<UserPersonaInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  upsertPersona(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpsertPersonaMutationResult = NonNullable<Awaited<ReturnType<typeof upsertPersona>>>
+    export type UpsertPersonaMutationBody = BodyType<UserPersonaInput>
+    export type UpsertPersonaMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Create or update user persona
+ */
+export const useUpsertPersona = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof upsertPersona>>, TError,{data: BodyType<UserPersonaInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof upsertPersona>>,
+        TError,
+        {data: BodyType<UserPersonaInput>},
+        TContext
+      > => {
+      return useMutation(getUpsertPersonaMutationOptions(options));
+    }
 

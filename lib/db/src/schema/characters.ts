@@ -15,9 +15,18 @@ export const charactersTable = pgTable("characters", {
   relationshipStatus: text("relationship_status"),
   category: text("category").notNull().default("General"),
   avatarUrl: text("avatar_url"),
+  coverImageUrl: text("cover_image_url"),
   isPublic: boolean("is_public").notNull().default(true),
   isFavorite: boolean("is_favorite").notNull().default(false),
   interactionCount: integer("interaction_count").notNull().default(0),
+  // Extended character fields for richer AI behavior
+  likes: text("likes"),
+  dislikes: text("dislikes"),
+  fears: text("fears"),
+  weaknesses: text("weaknesses"),
+  speechStyle: text("speech_style"),
+  characterRules: text("character_rules"),
+  lorebook: text("lorebook"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
 });

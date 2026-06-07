@@ -11,5 +11,6 @@ export interface Memory {
   conversationId: number;
   content: string;
   importance: number;
+  isPinned: boolean;
   createdAt: Date;
 }

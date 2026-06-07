@@ -11,6 +11,7 @@ import {
   ToggleFavoriteParams,
   UploadAvatarParams,
   UploadAvatarBody,
+  ForkCharacterParams,
 } from "@workspace/api-zod";
 
 const router: IRouter = Router();
@@ -32,6 +33,7 @@ router.get("/characters", async (req, res): Promise<void> => {
         ilike(charactersTable.name, `%${search}%`),
         ilike(charactersTable.description, `%${search}%`),
         ilike(charactersTable.personality, `%${search}%`),
+        ilike(charactersTable.tags, `%${search}%`),
       ),
     );
   }
@@ -88,7 +90,15 @@ router.post("/characters", async (req, res): Promise<void> => {
       relationshipStatus: parsed.data.relationshipStatus ?? null,
       category: parsed.data.category,
       avatarUrl: parsed.data.avatarUrl ?? null,
+      coverImageUrl: parsed.data.coverImageUrl ?? null,
       isPublic: parsed.data.isPublic ?? true,
+      likes: parsed.data.likes ?? null,
+      dislikes: parsed.data.dislikes ?? null,
+      fears: parsed.data.fears ?? null,
+      weaknesses: parsed.data.weaknesses ?? null,
+      speechStyle: parsed.data.speechStyle ?? null,
+      characterRules: parsed.data.characterRules ?? null,
+      lorebook: parsed.data.lorebook ?? null,
     })
     .returning();
 
@@ -201,7 +211,15 @@ router.patch("/characters/:id", async (req, res): Promise<void> => {
   if (d.relationshipStatus !== undefined) updateData.relationshipStatus = d.relationshipStatus;
   if (d.category !== undefined) updateData.category = d.category;
   if (d.avatarUrl !== undefined) updateData.avatarUrl = d.avatarUrl;
+  if (d.coverImageUrl !== undefined) updateData.coverImageUrl = d.coverImageUrl;
   if (d.isPublic !== undefined) updateData.isPublic = d.isPublic;
+  if (d.likes !== undefined) updateData.likes = d.likes;
+  if (d.dislikes !== undefined) updateData.dislikes = d.dislikes;
+  if (d.fears !== undefined) updateData.fears = d.fears;
+  if (d.weaknesses !== undefined) updateData.weaknesses = d.weaknesses;
+  if (d.speechStyle !== undefined) updateData.speechStyle = d.speechStyle;
+  if (d.characterRules !== undefined) updateData.characterRules = d.characterRules;
+  if (d.lorebook !== undefined) updateData.lorebook = d.lorebook;
 
   const [character] = await db
     .update(charactersTable)
@@ -288,6 +306,52 @@ router.post("/characters/:id/avatar", async (req, res): Promise<void> => {
   }
 
   res.json(character);
+});
+
+router.post("/characters/:id/fork", async (req, res): Promise<void> => {
+  const params = ForkCharacterParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: params.error.message });
+    return;
+  }
+
+  const [original] = await db
+    .select()
+    .from(charactersTable)
+    .where(eq(charactersTable.id, params.data.id));
+
+  if (!original) {
+    res.status(404).json({ error: "Character not found" });
+    return;
+  }
+
+  const [forked] = await db
+    .insert(charactersTable)
+    .values({
+      name: `${original.name} (Remix)`,
+      description: original.description,
+      personality: original.personality,
+      scenario: original.scenario,
+      greetingMessage: original.greetingMessage,
+      exampleDialogues: original.exampleDialogues,
+      backstory: original.backstory,
+      tags: original.tags,
+      relationshipStatus: original.relationshipStatus,
+      category: original.category,
+      avatarUrl: original.avatarUrl,
+      coverImageUrl: original.coverImageUrl,
+      isPublic: false,
+      likes: original.likes,
+      dislikes: original.dislikes,
+      fears: original.fears,
+      weaknesses: original.weaknesses,
+      speechStyle: original.speechStyle,
+      characterRules: original.characterRules,
+      lorebook: original.lorebook,
+    })
+    .returning();
+
+  res.status(201).json(forked);
 });
 
 export default router;

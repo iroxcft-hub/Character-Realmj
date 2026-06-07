@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { Users, Heart, MessageSquare, PlusCircle, Settings, Menu } from "lucide-react";
+import { Users, Heart, MessageSquare, PlusCircle, Menu, UserCircle } from "lucide-react";
 import { Button } from "./ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "./ui/sheet";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -13,6 +13,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     { href: "/", label: "Discover", icon: Users },
     { href: "/favorites", label: "Favorites", icon: Heart },
     { href: "/conversations", label: "Conversations", icon: MessageSquare },
+    { href: "/persona", label: "My Persona", icon: UserCircle },
   ];
 
   const SidebarContent = () => (
@@ -31,7 +32,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       <div className="flex-1 px-4 py-2 space-y-8">
         <div>
           <p className="px-2 text-xs font-semibold text-sidebar-foreground/50 uppercase tracking-wider mb-4">
-            Menu
+            Navigation
           </p>
           <nav className="space-y-1">
             {navItems.map((item) => {
@@ -71,6 +72,13 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       </div>
     </div>
   );
+
+  // Hide the layout sidebar on the chat page — it has its own sidebar
+  const isChatPage = location.startsWith("/chat/");
+
+  if (isChatPage) {
+    return <>{children}</>;
+  }
 
   return (
     <div className="flex h-screen w-full overflow-hidden bg-background">

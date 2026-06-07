@@ -17,6 +17,8 @@ tags:
     description: Message operations
   - name: memories
     description: Conversation memory
+  - name: persona
+    description: User persona
 paths:
   /healthz:
     get:
@@ -256,6 +258,31 @@ paths:
               schema:
                 $ref: "#/components/schemas/ApiError"
 
+  /characters/{id}/fork:
+    post:
+      operationId: forkCharacter
+      tags: [characters]
+      summary: Fork/remix an existing character
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "201":
+          description: Forked character
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Character"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+
   /conversations:
     get:
       operationId: listConversations
@@ -337,6 +364,62 @@ paths:
               schema:
                 $ref: "#/components/schemas/ApiError"
 
+  /conversations/{id}/reset:
+    post:
+      operationId: resetConversation
+      tags: [conversations]
+      summary: Reset all messages in a conversation (keep greeting)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Reset conversation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConversationWithMessages"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+
+  /conversations/{id}/mode:
+    patch:
+      operationId: updateChatMode
+      tags: [conversations]
+      summary: Update chat mode for a conversation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChatModeInput"
+      responses:
+        "200":
+          description: Updated conversation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Conversation"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+
   /conversations/{id}/messages:
     get:
       operationId: listMessages
@@ -378,6 +461,96 @@ paths:
           description: SSE stream of AI response
           content:
             text/event-stream: {}
+
+  /conversations/{id}/messages/{msgId}:
+    patch:
+      operationId: updateMessage
+      tags: [messages]
+      summary: Edit a message content
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: msgId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MessageUpdateInput"
+      responses:
+        "200":
+          description: Updated message
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Message"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+    delete:
+      operationId: deleteMessage
+      tags: [messages]
+      summary: Delete a message
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: msgId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+
+  /conversations/{id}/messages/{msgId}/pin:
+    post:
+      operationId: pinMessage
+      tags: [messages]
+      summary: Toggle pin state of a message
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: msgId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Updated message
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Message"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
 
   /conversations/{id}/messages/{msgId}/regenerate:
     post:
@@ -421,6 +594,134 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/Memory"
+    post:
+      operationId: createMemory
+      tags: [memories]
+      summary: Manually add a memory to a conversation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MemoryInput"
+      responses:
+        "201":
+          description: Created memory
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Memory"
+
+  /memories/{memoryId}:
+    patch:
+      operationId: updateMemory
+      tags: [memories]
+      summary: Update a memory
+      parameters:
+        - name: memoryId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MemoryUpdateInput"
+      responses:
+        "200":
+          description: Updated memory
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Memory"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+    delete:
+      operationId: deleteMemory
+      tags: [memories]
+      summary: Delete a memory
+      parameters:
+        - name: memoryId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+
+  /memories/{memoryId}/pin:
+    post:
+      operationId: pinMemory
+      tags: [memories]
+      summary: Toggle pin state of a memory
+      parameters:
+        - name: memoryId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Updated memory
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Memory"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+
+  /persona:
+    get:
+      operationId: getPersona
+      tags: [persona]
+      summary: Get current user persona
+      responses:
+        "200":
+          description: User persona (or null if not set)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserPersona"
+    put:
+      operationId: upsertPersona
+      tags: [persona]
+      summary: Create or update user persona
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserPersonaInput"
+      responses:
+        "200":
+          description: Saved persona
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserPersona"
 
 components:
   schemas:
@@ -511,12 +812,28 @@ components:
           type: string
         avatarUrl:
           type: ["string", "null"]
+        coverImageUrl:
+          type: ["string", "null"]
         isPublic:
           type: boolean
         isFavorite:
           type: boolean
         interactionCount:
           type: integer
+        likes:
+          type: ["string", "null"]
+        dislikes:
+          type: ["string", "null"]
+        fears:
+          type: ["string", "null"]
+        weaknesses:
+          type: ["string", "null"]
+        speechStyle:
+          type: ["string", "null"]
+        characterRules:
+          type: ["string", "null"]
+        lorebook:
+          type: ["string", "null"]
         createdAt:
           type: string
           format: date-time
@@ -564,8 +881,24 @@ components:
           type: string
         avatarUrl:
           type: string
+        coverImageUrl:
+          type: string
         isPublic:
           type: boolean
+        likes:
+          type: string
+        dislikes:
+          type: string
+        fears:
+          type: string
+        weaknesses:
+          type: string
+        speechStyle:
+          type: string
+        characterRules:
+          type: string
+        lorebook:
+          type: string
       required:
         - name
         - description
@@ -600,8 +933,24 @@ components:
           type: string
         avatarUrl:
           type: string
+        coverImageUrl:
+          type: string
         isPublic:
           type: boolean
+        likes:
+          type: string
+        dislikes:
+          type: string
+        fears:
+          type: string
+        weaknesses:
+          type: string
+        speechStyle:
+          type: string
+        characterRules:
+          type: string
+        lorebook:
+          type: string
 
     AvatarUploadInput:
       type: object
@@ -610,6 +959,15 @@ components:
           type: string
       required:
         - avatarUrl
+
+    ChatModeInput:
+      type: object
+      properties:
+        chatMode:
+          type: string
+          enum: [roleplay, normal, story, long, short]
+      required:
+        - chatMode
 
     Conversation:
       type: object
@@ -624,6 +982,8 @@ components:
           type: string
         mood:
           type: ["string", "null"]
+        chatMode:
+          type: string
         messageCount:
           type: integer
         createdAt:
@@ -637,6 +997,7 @@ components:
         - characterId
         - character
         - title
+        - chatMode
         - messageCount
         - createdAt
         - updatedAt
@@ -647,6 +1008,8 @@ components:
         characterId:
           type: integer
         title:
+          type: string
+        chatMode:
           type: string
       required:
         - characterId
@@ -664,6 +1027,8 @@ components:
           type: string
         mood:
           type: ["string", "null"]
+        chatMode:
+          type: string
         messageCount:
           type: integer
         createdAt:
@@ -681,6 +1046,7 @@ components:
         - characterId
         - character
         - title
+        - chatMode
         - messageCount
         - createdAt
         - updatedAt
@@ -697,6 +1063,10 @@ components:
           type: string
         content:
           type: string
+        isPinned:
+          type: boolean
+        isEdited:
+          type: boolean
         createdAt:
           type: string
           format: date-time
@@ -705,9 +1075,19 @@ components:
         - conversationId
         - role
         - content
+        - isPinned
+        - isEdited
         - createdAt
 
     MessageInput:
+      type: object
+      properties:
+        content:
+          type: string
+      required:
+        - content
+
+    MessageUpdateInput:
       type: object
       properties:
         content:
@@ -726,6 +1106,8 @@ components:
           type: string
         importance:
           type: integer
+        isPinned:
+          type: boolean
         createdAt:
           type: string
           format: date-time
@@ -734,4 +1116,93 @@ components:
         - conversationId
         - content
         - importance
+        - isPinned
         - createdAt
+
+    MemoryInput:
+      type: object
+      properties:
+        content:
+          type: string
+        importance:
+          type: integer
+      required:
+        - content
+
+    MemoryUpdateInput:
+      type: object
+      properties:
+        content:
+          type: string
+        importance:
+          type: integer
+        isPinned:
+          type: boolean
+
+    UserPersona:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: ["string", "null"]
+        age:
+          type: ["string", "null"]
+        gender:
+          type: ["string", "null"]
+        hairColor:
+          type: ["string", "null"]
+        eyeColor:
+          type: ["string", "null"]
+        skinTone:
+          type: ["string", "null"]
+        height:
+          type: ["string", "null"]
+        likes:
+          type: ["string", "null"]
+        dislikes:
+          type: ["string", "null"]
+        hobbies:
+          type: ["string", "null"]
+        personality:
+          type: ["string", "null"]
+        avatarUrl:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - createdAt
+        - updatedAt
+
+    UserPersonaInput:
+      type: object
+      properties:
+        name:
+          type: string
+        age:
+          type: string
+        gender:
+          type: string
+        hairColor:
+          type: string
+        eyeColor:
+          type: string
+        skinTone:
+          type: string
+        height:
+          type: string
+        likes:
+          type: string
+        dislikes:
+          type: string
+        hobbies:
+          type: string
+        personality:
+          type: string
+        avatarUrl:
+          type: string

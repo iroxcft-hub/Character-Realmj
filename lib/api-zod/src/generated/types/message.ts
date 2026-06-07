@@ -11,5 +11,7 @@ export interface Message {
   conversationId: number;
   role: string;
   content: string;
+  isPinned: boolean;
+  isEdited: boolean;
   createdAt: Date;
 }

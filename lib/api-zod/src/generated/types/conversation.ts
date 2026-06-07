@@ -14,6 +14,7 @@ export interface Conversation {
   title: string;
   /** @nullable */
   mood?: string | null;
+  chatMode: string;
   messageCount: number;
   createdAt: Date;
   updatedAt: Date;

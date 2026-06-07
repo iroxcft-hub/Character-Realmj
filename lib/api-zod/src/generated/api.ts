@@ -40,9 +40,17 @@ export const ListCharactersResponseItem = zod.object({
   "relationshipStatus": zod.string().nullish(),
   "category": zod.string(),
   "avatarUrl": zod.string().nullish(),
+  "coverImageUrl": zod.string().nullish(),
   "isPublic": zod.boolean(),
   "isFavorite": zod.boolean(),
   "interactionCount": zod.number(),
+  "likes": zod.string().nullish(),
+  "dislikes": zod.string().nullish(),
+  "fears": zod.string().nullish(),
+  "weaknesses": zod.string().nullish(),
+  "speechStyle": zod.string().nullish(),
+  "characterRules": zod.string().nullish(),
+  "lorebook": zod.string().nullish(),
   "createdAt": zod.coerce.date(),
   "updatedAt": zod.coerce.date()
 })
@@ -64,7 +72,15 @@ export const CreateCharacterBody = zod.object({
   "relationshipStatus": zod.string().optional(),
   "category": zod.string(),
   "avatarUrl": zod.string().optional(),
-  "isPublic": zod.boolean().optional()
+  "coverImageUrl": zod.string().optional(),
+  "isPublic": zod.boolean().optional(),
+  "likes": zod.string().optional(),
+  "dislikes": zod.string().optional(),
+  "fears": zod.string().optional(),
+  "weaknesses": zod.string().optional(),
+  "speechStyle": zod.string().optional(),
+  "characterRules": zod.string().optional(),
+  "lorebook": zod.string().optional()
 })
 
 
@@ -84,9 +100,17 @@ export const ListFeaturedCharactersResponseItem = zod.object({
   "relationshipStatus": zod.string().nullish(),
   "category": zod.string(),
   "avatarUrl": zod.string().nullish(),
+  "coverImageUrl": zod.string().nullish(),
   "isPublic": zod.boolean(),
   "isFavorite": zod.boolean(),
   "interactionCount": zod.number(),
+  "likes": zod.string().nullish(),
+  "dislikes": zod.string().nullish(),
+  "fears": zod.string().nullish(),
+  "weaknesses": zod.string().nullish(),
+  "speechStyle": zod.string().nullish(),
+  "characterRules": zod.string().nullish(),
+  "lorebook": zod.string().nullish(),
   "createdAt": zod.coerce.date(),
   "updatedAt": zod.coerce.date()
 })
@@ -139,9 +163,17 @@ export const GetCharacterResponse = zod.object({
   "relationshipStatus": zod.string().nullish(),
   "category": zod.string(),
   "avatarUrl": zod.string().nullish(),
+  "coverImageUrl": zod.string().nullish(),
   "isPublic": zod.boolean(),
   "isFavorite": zod.boolean(),
   "interactionCount": zod.number(),
+  "likes": zod.string().nullish(),
+  "dislikes": zod.string().nullish(),
+  "fears": zod.string().nullish(),
+  "weaknesses": zod.string().nullish(),
+  "speechStyle": zod.string().nullish(),
+  "characterRules": zod.string().nullish(),
+  "lorebook": zod.string().nullish(),
   "createdAt": zod.coerce.date(),
   "updatedAt": zod.coerce.date()
 })
@@ -166,7 +198,15 @@ export const UpdateCharacterBody = zod.object({
   "relationshipStatus": zod.string().optional(),
   "category": zod.string().optional(),
   "avatarUrl": zod.string().optional(),
-  "isPublic": zod.boolean().optional()
+  "coverImageUrl": zod.string().optional(),
+  "isPublic": zod.boolean().optional(),
+  "likes": zod.string().optional(),
+  "dislikes": zod.string().optional(),
+  "fears": zod.string().optional(),
+  "weaknesses": zod.string().optional(),
+  "speechStyle": zod.string().optional(),
+  "characterRules": zod.string().optional(),
+  "lorebook": zod.string().optional()
 })
 
 export const UpdateCharacterResponse = zod.object({
@@ -182,9 +222,17 @@ export const UpdateCharacterResponse = zod.object({
   "relationshipStatus": zod.string().nullish(),
   "category": zod.string(),
   "avatarUrl": zod.string().nullish(),
+  "coverImageUrl": zod.string().nullish(),
   "isPublic": zod.boolean(),
   "isFavorite": zod.boolean(),
   "interactionCount": zod.number(),
+  "likes": zod.string().nullish(),
+  "dislikes": zod.string().nullish(),
+  "fears": zod.string().nullish(),
+  "weaknesses": zod.string().nullish(),
+  "speechStyle": zod.string().nullish(),
+  "characterRules": zod.string().nullish(),
+  "lorebook": zod.string().nullish(),
   "createdAt": zod.coerce.date(),
   "updatedAt": zod.coerce.date()
 })
@@ -218,9 +266,17 @@ export const ToggleFavoriteResponse = zod.object({
   "relationshipStatus": zod.string().nullish(),
   "category": zod.string(),
   "avatarUrl": zod.string().nullish(),
+  "coverImageUrl": zod.string().nullish(),
   "isPublic": zod.boolean(),
   "isFavorite": zod.boolean(),
   "interactionCount": zod.number(),
+  "likes": zod.string().nullish(),
+  "dislikes": zod.string().nullish(),
+  "fears": zod.string().nullish(),
+  "weaknesses": zod.string().nullish(),
+  "speechStyle": zod.string().nullish(),
+  "characterRules": zod.string().nullish(),
+  "lorebook": zod.string().nullish(),
   "createdAt": zod.coerce.date(),
   "updatedAt": zod.coerce.date()
 })
@@ -250,11 +306,27 @@ export const UploadAvatarResponse = zod.object({
   "relationshipStatus": zod.string().nullish(),
   "category": zod.string(),
   "avatarUrl": zod.string().nullish(),
+  "coverImageUrl": zod.string().nullish(),
   "isPublic": zod.boolean(),
   "isFavorite": zod.boolean(),
   "interactionCount": zod.number(),
+  "likes": zod.string().nullish(),
+  "dislikes": zod.string().nullish(),
+  "fears": zod.string().nullish(),
+  "weaknesses": zod.string().nullish(),
+  "speechStyle": zod.string().nullish(),
+  "characterRules": zod.string().nullish(),
+  "lorebook": zod.string().nullish(),
   "createdAt": zod.coerce.date(),
   "updatedAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Fork/remix an existing character
+ */
+export const ForkCharacterParams = zod.object({
+  "id": zod.coerce.number()
 })
 
 
@@ -281,14 +353,23 @@ export const ListConversationsResponseItem = zod.object({
   "relationshipStatus": zod.string().nullish(),
   "category": zod.string(),
   "avatarUrl": zod.string().nullish(),
+  "coverImageUrl": zod.string().nullish(),
   "isPublic": zod.boolean(),
   "isFavorite": zod.boolean(),
   "interactionCount": zod.number(),
+  "likes": zod.string().nullish(),
+  "dislikes": zod.string().nullish(),
+  "fears": zod.string().nullish(),
+  "weaknesses": zod.string().nullish(),
+  "speechStyle": zod.string().nullish(),
+  "characterRules": zod.string().nullish(),
+  "lorebook": zod.string().nullish(),
   "createdAt": zod.coerce.date(),
   "updatedAt": zod.coerce.date()
 }),
   "title": zod.string(),
   "mood": zod.string().nullish(),
+  "chatMode": zod.string(),
   "messageCount": zod.number(),
   "createdAt": zod.coerce.date(),
   "updatedAt": zod.coerce.date()
@@ -301,7 +382,8 @@ export const ListConversationsResponse = zod.array(ListConversationsResponseItem
  */
 export const CreateConversationBody = zod.object({
   "characterId": zod.number(),
-  "title": zod.string().optional()
+  "title": zod.string().optional(),
+  "chatMode": zod.string().optional()
 })
 
 
@@ -328,14 +410,23 @@ export const GetConversationResponse = zod.object({
   "relationshipStatus": zod.string().nullish(),
   "category": zod.string(),
   "avatarUrl": zod.string().nullish(),
+  "coverImageUrl": zod.string().nullish(),
   "isPublic": zod.boolean(),
   "isFavorite": zod.boolean(),
   "interactionCount": zod.number(),
+  "likes": zod.string().nullish(),
+  "dislikes": zod.string().nullish(),
+  "fears": zod.string().nullish(),
+  "weaknesses": zod.string().nullish(),
+  "speechStyle": zod.string().nullish(),
+  "characterRules": zod.string().nullish(),
+  "lorebook": zod.string().nullish(),
   "createdAt": zod.coerce.date(),
   "updatedAt": zod.coerce.date()
 }),
   "title": zod.string(),
   "mood": zod.string().nullish(),
+  "chatMode": zod.string(),
   "messageCount": zod.number(),
   "createdAt": zod.coerce.date(),
   "updatedAt": zod.coerce.date(),
@@ -344,6 +435,8 @@ export const GetConversationResponse = zod.object({
   "conversationId": zod.number(),
   "role": zod.string(),
   "content": zod.string(),
+  "isPinned": zod.boolean(),
+  "isEdited": zod.boolean(),
   "createdAt": zod.coerce.date()
 }))
 })
@@ -354,6 +447,111 @@ export const GetConversationResponse = zod.object({
  */
 export const DeleteConversationParams = zod.object({
   "id": zod.coerce.number()
+})
+
+
+/**
+ * @summary Reset all messages in a conversation (keep greeting)
+ */
+export const ResetConversationParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const ResetConversationResponse = zod.object({
+  "id": zod.number(),
+  "characterId": zod.number(),
+  "character": zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "description": zod.string(),
+  "personality": zod.string(),
+  "scenario": zod.string().nullish(),
+  "greetingMessage": zod.string(),
+  "exampleDialogues": zod.string().nullish(),
+  "backstory": zod.string().nullish(),
+  "tags": zod.array(zod.string()),
+  "relationshipStatus": zod.string().nullish(),
+  "category": zod.string(),
+  "avatarUrl": zod.string().nullish(),
+  "coverImageUrl": zod.string().nullish(),
+  "isPublic": zod.boolean(),
+  "isFavorite": zod.boolean(),
+  "interactionCount": zod.number(),
+  "likes": zod.string().nullish(),
+  "dislikes": zod.string().nullish(),
+  "fears": zod.string().nullish(),
+  "weaknesses": zod.string().nullish(),
+  "speechStyle": zod.string().nullish(),
+  "characterRules": zod.string().nullish(),
+  "lorebook": zod.string().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}),
+  "title": zod.string(),
+  "mood": zod.string().nullish(),
+  "chatMode": zod.string(),
+  "messageCount": zod.number(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date(),
+  "messages": zod.array(zod.object({
+  "id": zod.number(),
+  "conversationId": zod.number(),
+  "role": zod.string(),
+  "content": zod.string(),
+  "isPinned": zod.boolean(),
+  "isEdited": zod.boolean(),
+  "createdAt": zod.coerce.date()
+}))
+})
+
+
+/**
+ * @summary Update chat mode for a conversation
+ */
+export const UpdateChatModeParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const UpdateChatModeBody = zod.object({
+  "chatMode": zod.enum(['roleplay', 'normal', 'story', 'long', 'short'])
+})
+
+export const UpdateChatModeResponse = zod.object({
+  "id": zod.number(),
+  "characterId": zod.number(),
+  "character": zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "description": zod.string(),
+  "personality": zod.string(),
+  "scenario": zod.string().nullish(),
+  "greetingMessage": zod.string(),
+  "exampleDialogues": zod.string().nullish(),
+  "backstory": zod.string().nullish(),
+  "tags": zod.array(zod.string()),
+  "relationshipStatus": zod.string().nullish(),
+  "category": zod.string(),
+  "avatarUrl": zod.string().nullish(),
+  "coverImageUrl": zod.string().nullish(),
+  "isPublic": zod.boolean(),
+  "isFavorite": zod.boolean(),
+  "interactionCount": zod.number(),
+  "likes": zod.string().nullish(),
+  "dislikes": zod.string().nullish(),
+  "fears": zod.string().nullish(),
+  "weaknesses": zod.string().nullish(),
+  "speechStyle": zod.string().nullish(),
+  "characterRules": zod.string().nullish(),
+  "lorebook": zod.string().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}),
+  "title": zod.string(),
+  "mood": zod.string().nullish(),
+  "chatMode": zod.string(),
+  "messageCount": zod.number(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
 })
 
 
@@ -369,6 +567,8 @@ export const ListMessagesResponseItem = zod.object({
   "conversationId": zod.number(),
   "role": zod.string(),
   "content": zod.string(),
+  "isPinned": zod.boolean(),
+  "isEdited": zod.boolean(),
   "createdAt": zod.coerce.date()
 })
 export const ListMessagesResponse = zod.array(ListMessagesResponseItem)
@@ -383,6 +583,57 @@ export const SendMessageParams = zod.object({
 
 export const SendMessageBody = zod.object({
   "content": zod.string()
+})
+
+
+/**
+ * @summary Edit a message content
+ */
+export const UpdateMessageParams = zod.object({
+  "id": zod.coerce.number(),
+  "msgId": zod.coerce.number()
+})
+
+export const UpdateMessageBody = zod.object({
+  "content": zod.string()
+})
+
+export const UpdateMessageResponse = zod.object({
+  "id": zod.number(),
+  "conversationId": zod.number(),
+  "role": zod.string(),
+  "content": zod.string(),
+  "isPinned": zod.boolean(),
+  "isEdited": zod.boolean(),
+  "createdAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Delete a message
+ */
+export const DeleteMessageParams = zod.object({
+  "id": zod.coerce.number(),
+  "msgId": zod.coerce.number()
+})
+
+
+/**
+ * @summary Toggle pin state of a message
+ */
+export const PinMessageParams = zod.object({
+  "id": zod.coerce.number(),
+  "msgId": zod.coerce.number()
+})
+
+export const PinMessageResponse = zod.object({
+  "id": zod.number(),
+  "conversationId": zod.number(),
+  "role": zod.string(),
+  "content": zod.string(),
+  "isPinned": zod.boolean(),
+  "isEdited": zod.boolean(),
+  "createdAt": zod.coerce.date()
 })
 
 
@@ -407,8 +658,129 @@ export const ListMemoriesResponseItem = zod.object({
   "conversationId": zod.number(),
   "content": zod.string(),
   "importance": zod.number(),
+  "isPinned": zod.boolean(),
   "createdAt": zod.coerce.date()
 })
 export const ListMemoriesResponse = zod.array(ListMemoriesResponseItem)
+
+
+/**
+ * @summary Manually add a memory to a conversation
+ */
+export const CreateMemoryParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const CreateMemoryBody = zod.object({
+  "content": zod.string(),
+  "importance": zod.number().optional()
+})
+
+
+/**
+ * @summary Update a memory
+ */
+export const UpdateMemoryParams = zod.object({
+  "memoryId": zod.coerce.number()
+})
+
+export const UpdateMemoryBody = zod.object({
+  "content": zod.string().optional(),
+  "importance": zod.number().optional(),
+  "isPinned": zod.boolean().optional()
+})
+
+export const UpdateMemoryResponse = zod.object({
+  "id": zod.number(),
+  "conversationId": zod.number(),
+  "content": zod.string(),
+  "importance": zod.number(),
+  "isPinned": zod.boolean(),
+  "createdAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Delete a memory
+ */
+export const DeleteMemoryParams = zod.object({
+  "memoryId": zod.coerce.number()
+})
+
+
+/**
+ * @summary Toggle pin state of a memory
+ */
+export const PinMemoryParams = zod.object({
+  "memoryId": zod.coerce.number()
+})
+
+export const PinMemoryResponse = zod.object({
+  "id": zod.number(),
+  "conversationId": zod.number(),
+  "content": zod.string(),
+  "importance": zod.number(),
+  "isPinned": zod.boolean(),
+  "createdAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Get current user persona
+ */
+export const GetPersonaResponse = zod.object({
+  "id": zod.number(),
+  "name": zod.string().nullish(),
+  "age": zod.string().nullish(),
+  "gender": zod.string().nullish(),
+  "hairColor": zod.string().nullish(),
+  "eyeColor": zod.string().nullish(),
+  "skinTone": zod.string().nullish(),
+  "height": zod.string().nullish(),
+  "likes": zod.string().nullish(),
+  "dislikes": zod.string().nullish(),
+  "hobbies": zod.string().nullish(),
+  "personality": zod.string().nullish(),
+  "avatarUrl": zod.string().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Create or update user persona
+ */
+export const UpsertPersonaBody = zod.object({
+  "name": zod.string().optional(),
+  "age": zod.string().optional(),
+  "gender": zod.string().optional(),
+  "hairColor": zod.string().optional(),
+  "eyeColor": zod.string().optional(),
+  "skinTone": zod.string().optional(),
+  "height": zod.string().optional(),
+  "likes": zod.string().optional(),
+  "dislikes": zod.string().optional(),
+  "hobbies": zod.string().optional(),
+  "personality": zod.string().optional(),
+  "avatarUrl": zod.string().optional()
+})
+
+export const UpsertPersonaResponse = zod.object({
+  "id": zod.number(),
+  "name": zod.string().nullish(),
+  "age": zod.string().nullish(),
+  "gender": zod.string().nullish(),
+  "hairColor": zod.string().nullish(),
+  "eyeColor": zod.string().nullish(),
+  "skinTone": zod.string().nullish(),
+  "height": zod.string().nullish(),
+  "likes": zod.string().nullish(),
+  "dislikes": zod.string().nullish(),
+  "hobbies": zod.string().nullish(),
+  "personality": zod.string().nullish(),
+  "avatarUrl": zod.string().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
 
 

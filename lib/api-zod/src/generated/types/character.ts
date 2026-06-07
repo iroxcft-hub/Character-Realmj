@@ -24,9 +24,25 @@ export interface Character {
   category: string;
   /** @nullable */
   avatarUrl?: string | null;
+  /** @nullable */
+  coverImageUrl?: string | null;
   isPublic: boolean;
   isFavorite: boolean;
   interactionCount: number;
+  /** @nullable */
+  likes?: string | null;
+  /** @nullable */
+  dislikes?: string | null;
+  /** @nullable */
+  fears?: string | null;
+  /** @nullable */
+  weaknesses?: string | null;
+  /** @nullable */
+  speechStyle?: string | null;
+  /** @nullable */
+  characterRules?: string | null;
+  /** @nullable */
+  lorebook?: string | null;
   createdAt: Date;
   updatedAt: Date;
 }

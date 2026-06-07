@@ -11,8 +11,16 @@ import Conversations from "@/pages/conversations";
 import CharacterProfile from "@/pages/character-profile";
 import CharacterForm from "@/pages/character-form";
 import Chat from "@/pages/chat";
+import PersonaPage from "@/pages/persona";
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 30000,
+      retry: 2,
+    },
+  },
+});
 
 function Router() {
   return (
@@ -21,6 +29,7 @@ function Router() {
         <Route path="/" component={Home} />
         <Route path="/favorites" component={Favorites} />
         <Route path="/conversations" component={Conversations} />
+        <Route path="/persona" component={PersonaPage} />
         <Route path="/characters/new" component={CharacterForm} />
         <Route path="/characters/:id/edit" component={CharacterForm} />
         <Route path="/characters/:id" component={CharacterProfile} />

@@ -18,5 +18,13 @@ export interface CharacterUpdate {
   relationshipStatus?: string;
   category?: string;
   avatarUrl?: string;
+  coverImageUrl?: string;
   isPublic?: boolean;
+  likes?: string;
+  dislikes?: string;
+  fears?: string;
+  weaknesses?: string;
+  speechStyle?: string;
+  characterRules?: string;
+  lorebook?: string;
 }

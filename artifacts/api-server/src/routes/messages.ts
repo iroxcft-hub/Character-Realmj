@@ -1,10 +1,14 @@
 import { Router, type IRouter } from "express";
 import { eq, asc, desc } from "drizzle-orm";
-import { db, charactersTable, conversationsTable, messagesTable, memoriesTable } from "@workspace/db";
+import { db, charactersTable, conversationsTable, messagesTable, memoriesTable, userPersonaTable } from "@workspace/db";
 import {
   ListMessagesParams,
   SendMessageParams,
   SendMessageBody,
+  UpdateMessageParams,
+  UpdateMessageBody,
+  DeleteMessageParams,
+  PinMessageParams,
   RegenerateMessageParams,
 } from "@workspace/api-zod";
 import { streamCharacterResponse, extractMemories, type ChatMessage } from "../lib/gemini";
@@ -61,6 +65,11 @@ router.post("/conversations/:id/messages", async (req, res): Promise<void> => {
     return;
   }
 
+  const [persona] = await db
+    .select()
+    .from(userPersonaTable)
+    .limit(1);
+
   const [userMsg] = await db
     .insert(messagesTable)
     .values({
@@ -98,7 +107,7 @@ router.post("/conversations/:id/messages", async (req, res): Promise<void> => {
     .select()
     .from(memoriesTable)
     .where(eq(memoriesTable.conversationId, params.data.id))
-    .orderBy(desc(memoriesTable.importance));
+    .orderBy(desc(memoriesTable.isPinned), desc(memoriesTable.importance));
 
   try {
     const fullResponse = await streamCharacterResponse(
@@ -108,6 +117,8 @@ router.post("/conversations/:id/messages", async (req, res): Promise<void> => {
       (chunk) => {
         res.write(`data: ${JSON.stringify({ content: chunk })}\n\n`);
       },
+      conv.chatMode ?? "roleplay",
+      persona ?? null,
     );
 
     const [assistantMsg] = await db
@@ -146,6 +157,79 @@ router.post("/conversations/:id/messages", async (req, res): Promise<void> => {
   }
 });
 
+router.patch("/conversations/:id/messages/:msgId", async (req, res): Promise<void> => {
+  const params = UpdateMessageParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: params.error.message });
+    return;
+  }
+
+  const parsed = UpdateMessageBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.message });
+    return;
+  }
+
+  const [message] = await db
+    .update(messagesTable)
+    .set({ content: parsed.data.content, isEdited: true })
+    .where(eq(messagesTable.id, params.data.msgId))
+    .returning();
+
+  if (!message) {
+    res.status(404).json({ error: "Message not found" });
+    return;
+  }
+
+  res.json(message);
+});
+
+router.delete("/conversations/:id/messages/:msgId", async (req, res): Promise<void> => {
+  const params = DeleteMessageParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: params.error.message });
+    return;
+  }
+
+  const [deleted] = await db
+    .delete(messagesTable)
+    .where(eq(messagesTable.id, params.data.msgId))
+    .returning();
+
+  if (!deleted) {
+    res.status(404).json({ error: "Message not found" });
+    return;
+  }
+
+  res.sendStatus(204);
+});
+
+router.post("/conversations/:id/messages/:msgId/pin", async (req, res): Promise<void> => {
+  const params = PinMessageParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: params.error.message });
+    return;
+  }
+
+  const [existing] = await db
+    .select()
+    .from(messagesTable)
+    .where(eq(messagesTable.id, params.data.msgId));
+
+  if (!existing) {
+    res.status(404).json({ error: "Message not found" });
+    return;
+  }
+
+  const [message] = await db
+    .update(messagesTable)
+    .set({ isPinned: !existing.isPinned })
+    .where(eq(messagesTable.id, params.data.msgId))
+    .returning();
+
+  res.json(message);
+});
+
 router.post("/conversations/:id/messages/:msgId/regenerate", async (req, res): Promise<void> => {
   const params = RegenerateMessageParams.safeParse(req.params);
   if (!params.success) {
@@ -173,6 +257,11 @@ router.post("/conversations/:id/messages/:msgId/regenerate", async (req, res): P
     return;
   }
 
+  const [persona] = await db
+    .select()
+    .from(userPersonaTable)
+    .limit(1);
+
   await db
     .delete(messagesTable)
     .where(eq(messagesTable.id, params.data.msgId));
@@ -192,7 +281,7 @@ router.post("/conversations/:id/messages/:msgId/regenerate", async (req, res): P
     .select()
     .from(memoriesTable)
     .where(eq(memoriesTable.conversationId, params.data.id))
-    .orderBy(desc(memoriesTable.importance));
+    .orderBy(desc(memoriesTable.isPinned), desc(memoriesTable.importance));
 
   res.setHeader("Content-Type", "text/event-stream");
   res.setHeader("Cache-Control", "no-cache");
@@ -208,6 +297,8 @@ router.post("/conversations/:id/messages/:msgId/regenerate", async (req, res): P
       (chunk) => {
         res.write(`data: ${JSON.stringify({ content: chunk })}\n\n`);
       },
+      conv.chatMode ?? "roleplay",
+      persona ?? null,
     );
 
     const [assistantMsg] = await db
