@@ -1,0 +1,3 @@
+- [Stale lib declarations](stale-lib-declarations.md) — after new schema files in lib/db/src/schema/, run typecheck:libs before artifact typechecks or get TS2305
+- [SSE streaming pattern](sse-streaming.md) — sendMessage/regenerate are SSE endpoints; use raw fetch + ReadableStream on client, NOT generated React Query hooks
+- [pnpm add flag](pnpm-add.md) — pnpm add does not support --no-frozen-lockfile; omit the flag

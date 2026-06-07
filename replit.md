@@ -1,36 +1,55 @@
-# [Project name]
+# CharacterVerse
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+A premium AI Character & Roleplay platform where users create, discover, and have immersive conversations with AI characters powered by Google Gemini.
 
 ## Run & Operate
 
-- `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
+- `pnpm --filter @workspace/api-server run dev` — run the API server (port 8080)
+- `pnpm --filter @workspace/character-chat run dev` — run the frontend (port 23907)
 - `pnpm run typecheck` — full typecheck across all packages
 - `pnpm run build` — typecheck + build all packages
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
 - `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
 - Required env: `DATABASE_URL` — Postgres connection string
+- Required env: `GEMINI_API_KEY` — Google Gemini API key for AI character responses
 
 ## Stack
 
 - pnpm workspaces, Node.js 24, TypeScript 5.9
+- Frontend: React + Vite + Tailwind CSS + shadcn/ui, wouter routing, next-themes
 - API: Express 5
 - DB: PostgreSQL + Drizzle ORM
+- AI: Google Gemini 2.5 Flash via @google/genai
 - Validation: Zod (`zod/v4`), `drizzle-zod`
 - API codegen: Orval (from OpenAPI spec)
 - Build: esbuild (CJS bundle)
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- `lib/api-spec/openapi.yaml` — API contract (source of truth)
+- `lib/db/src/schema/` — DB schema: characters, conversations, messages, memories
+- `artifacts/api-server/src/routes/` — Express route handlers (characters, conversations, messages, memories)
+- `artifacts/api-server/src/lib/gemini.ts` — Gemini AI client, streaming, memory extraction
+- `artifacts/character-chat/src/` — React frontend
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- OpenAPI-first: all types generated from spec, never hand-written
+- Gemini streaming via SSE (Server-Sent Events) — frontend uses raw fetch + ReadableStream, not React Query, for chat
+- Memory extraction runs async every 10 messages using Gemini to summarize key facts
+- Characters track `interactionCount` for featured/trending sorting
+- Conversations auto-create with the character's greeting message as first assistant message
+- DiceBear avatars used as fallback when no avatarUrl is set
 
 ## Product
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+- **Discovery**: Browse/search characters by name, category, tags, favorites
+- **Character Creation**: Name, description, personality, scenario, backstory, example dialogues, tags, relationship status
+- **Character Profiles**: Full lore display with stats and actions
+- **Chat Interface**: Immersive streaming chat with body language (*actions*) and thoughts [brackets]
+- **Memory System**: Auto-extracted memories stored and injected into future conversations
+- **Favorites**: Toggle and filter favorite characters
+- **Dark Mode**: Default dark theme with toggle
 
 ## User preferences
 
@@ -38,7 +57,10 @@ _Populate as you build — explicit user instructions worth remembering across s
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
+- After adding new schema files to `lib/db/src/schema/`, run `pnpm run typecheck:libs` before checking artifact packages — stale lib declarations cause TS2305 errors
+- SSE endpoints (sendMessage, regenerateMessage) cannot use generated React Query hooks — use raw fetch
+- Gemini role mapping: DB stores "assistant", Gemini SDK expects "model" — mapped in gemini.ts
+- `pnpm add` in this version does not support `--no-frozen-lockfile` flag
 
 ## Pointers
 

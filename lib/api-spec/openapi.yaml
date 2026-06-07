@@ -1,22 +1,28 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: AI Character & Roleplay Platform API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: characters
+    description: Character management
+  - name: conversations
+    description: Conversation management
+  - name: messages
+    description: Message operations
+  - name: memories
+    description: Conversation memory
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +30,398 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /characters:
+    get:
+      operationId: listCharacters
+      tags: [characters]
+      summary: List characters with optional filters
+      parameters:
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: category
+          in: query
+          schema:
+            type: string
+        - name: isPublic
+          in: query
+          schema:
+            type: boolean
+        - name: isFavorite
+          in: query
+          schema:
+            type: boolean
+        - name: tag
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of characters
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Character"
+    post:
+      operationId: createCharacter
+      tags: [characters]
+      summary: Create a new character
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CharacterInput"
+      responses:
+        "201":
+          description: Created character
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Character"
+
+  /characters/featured:
+    get:
+      operationId: listFeaturedCharacters
+      tags: [characters]
+      summary: Get featured/popular characters
+      responses:
+        "200":
+          description: Featured characters
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Character"
+
+  /characters/categories:
+    get:
+      operationId: listCategories
+      tags: [characters]
+      summary: List all character categories
+      responses:
+        "200":
+          description: Categories list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Category"
+
+  /characters/stats:
+    get:
+      operationId: getCharacterStats
+      tags: [characters]
+      summary: Get platform stats
+      responses:
+        "200":
+          description: Platform stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CharacterStats"
+
+  /characters/{id}:
+    get:
+      operationId: getCharacter
+      tags: [characters]
+      summary: Get a character by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Character
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Character"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+    patch:
+      operationId: updateCharacter
+      tags: [characters]
+      summary: Update a character
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CharacterUpdate"
+      responses:
+        "200":
+          description: Updated character
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Character"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+    delete:
+      operationId: deleteCharacter
+      tags: [characters]
+      summary: Delete a character
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+
+  /characters/{id}/favorite:
+    post:
+      operationId: toggleFavorite
+      tags: [characters]
+      summary: Toggle favorite status of a character
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Updated character
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Character"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+
+  /characters/{id}/avatar:
+    post:
+      operationId: uploadAvatar
+      tags: [characters]
+      summary: Upload an avatar image for a character
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AvatarUploadInput"
+      responses:
+        "200":
+          description: Updated character with new avatar
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Character"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+
+  /conversations:
+    get:
+      operationId: listConversations
+      tags: [conversations]
+      summary: List conversations optionally filtered by character
+      parameters:
+        - name: characterId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of conversations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Conversation"
+    post:
+      operationId: createConversation
+      tags: [conversations]
+      summary: Create a new conversation with a character
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ConversationInput"
+      responses:
+        "201":
+          description: Created conversation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Conversation"
+
+  /conversations/{id}:
+    get:
+      operationId: getConversation
+      tags: [conversations]
+      summary: Get a conversation with its messages
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Conversation with messages
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConversationWithMessages"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+    delete:
+      operationId: deleteConversation
+      tags: [conversations]
+      summary: Delete a conversation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+
+  /conversations/{id}/messages:
+    get:
+      operationId: listMessages
+      tags: [messages]
+      summary: List messages in a conversation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of messages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Message"
+    post:
+      operationId: sendMessage
+      tags: [messages]
+      summary: Send a message and stream AI response via SSE
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MessageInput"
+      responses:
+        "200":
+          description: SSE stream of AI response
+          content:
+            text/event-stream: {}
+
+  /conversations/{id}/messages/{msgId}/regenerate:
+    post:
+      operationId: regenerateMessage
+      tags: [messages]
+      summary: Regenerate the last AI response via SSE
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: msgId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: SSE stream of regenerated AI response
+          content:
+            text/event-stream: {}
+
+  /conversations/{id}/memories:
+    get:
+      operationId: listMemories
+      tags: [memories]
+      summary: List memories for a conversation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of memories
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Memory"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +432,306 @@ components:
       required:
         - status
 
+    ApiError:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    Category:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        slug:
+          type: string
+        description:
+          type: ["string", "null"]
+        characterCount:
+          type: integer
+      required:
+        - id
+        - name
+        - slug
+        - characterCount
+
+    CharacterStats:
+      type: object
+      properties:
+        totalCharacters:
+          type: integer
+        publicCharacters:
+          type: integer
+        favoriteCharacters:
+          type: integer
+        totalConversations:
+          type: integer
+        totalMessages:
+          type: integer
+        categories:
+          type: integer
+      required:
+        - totalCharacters
+        - publicCharacters
+        - favoriteCharacters
+        - totalConversations
+        - totalMessages
+        - categories
+
+    Character:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: string
+        personality:
+          type: string
+        scenario:
+          type: ["string", "null"]
+        greetingMessage:
+          type: string
+        exampleDialogues:
+          type: ["string", "null"]
+        backstory:
+          type: ["string", "null"]
+        tags:
+          type: array
+          items:
+            type: string
+        relationshipStatus:
+          type: ["string", "null"]
+        category:
+          type: string
+        avatarUrl:
+          type: ["string", "null"]
+        isPublic:
+          type: boolean
+        isFavorite:
+          type: boolean
+        interactionCount:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - name
+        - description
+        - personality
+        - greetingMessage
+        - tags
+        - category
+        - isPublic
+        - isFavorite
+        - interactionCount
+        - createdAt
+        - updatedAt
+
+    CharacterInput:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        personality:
+          type: string
+        scenario:
+          type: string
+        greetingMessage:
+          type: string
+        exampleDialogues:
+          type: string
+        backstory:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        relationshipStatus:
+          type: string
+        category:
+          type: string
+        avatarUrl:
+          type: string
+        isPublic:
+          type: boolean
+      required:
+        - name
+        - description
+        - personality
+        - greetingMessage
+        - category
+
+    CharacterUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        personality:
+          type: string
+        scenario:
+          type: string
+        greetingMessage:
+          type: string
+        exampleDialogues:
+          type: string
+        backstory:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        relationshipStatus:
+          type: string
+        category:
+          type: string
+        avatarUrl:
+          type: string
+        isPublic:
+          type: boolean
+
+    AvatarUploadInput:
+      type: object
+      properties:
+        avatarUrl:
+          type: string
+      required:
+        - avatarUrl
+
+    Conversation:
+      type: object
+      properties:
+        id:
+          type: integer
+        characterId:
+          type: integer
+        character:
+          $ref: "#/components/schemas/Character"
+        title:
+          type: string
+        mood:
+          type: ["string", "null"]
+        messageCount:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - characterId
+        - character
+        - title
+        - messageCount
+        - createdAt
+        - updatedAt
+
+    ConversationInput:
+      type: object
+      properties:
+        characterId:
+          type: integer
+        title:
+          type: string
+      required:
+        - characterId
+
+    ConversationWithMessages:
+      type: object
+      properties:
+        id:
+          type: integer
+        characterId:
+          type: integer
+        character:
+          $ref: "#/components/schemas/Character"
+        title:
+          type: string
+        mood:
+          type: ["string", "null"]
+        messageCount:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        messages:
+          type: array
+          items:
+            $ref: "#/components/schemas/Message"
+      required:
+        - id
+        - characterId
+        - character
+        - title
+        - messageCount
+        - createdAt
+        - updatedAt
+        - messages
+
+    Message:
+      type: object
+      properties:
+        id:
+          type: integer
+        conversationId:
+          type: integer
+        role:
+          type: string
+        content:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - conversationId
+        - role
+        - content
+        - createdAt
+
+    MessageInput:
+      type: object
+      properties:
+        content:
+          type: string
+      required:
+        - content
+
+    Memory:
+      type: object
+      properties:
+        id:
+          type: integer
+        conversationId:
+          type: integer
+        content:
+          type: string
+        importance:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - conversationId
+        - content
+        - importance
+        - createdAt
